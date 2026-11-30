@@ -98,7 +98,7 @@ export function AddressSearch() {
             Change
           </button>
         </div>
-        <p className="rounded-3xl bg-amber-50 px-4 py-3 text-center text-sm font-semibold text-amber-800 ring-2 ring-amber-100">
+        <p className="rounded-3xl bg-red-50 px-4 py-3 text-center text-sm font-semibold text-red-700 ring-2 ring-red-100">
           Don&apos;t forget: cookies for Santa 🍪 and carrots for the reindeer
           🥕
         </p>
@@ -150,7 +150,7 @@ export function AddressSearch() {
               setOpen(false);
             }
           }}
-          className="w-full rounded-full border-4 border-rose-200 bg-white py-4 pr-12 pl-14 text-lg text-slate-800 shadow-inner outline-none transition placeholder:text-slate-400 focus:border-rose-400"
+          className="w-full rounded-full border-4 border-red-200 bg-white py-4 pr-12 pl-14 text-lg text-slate-800 shadow-inner outline-none transition placeholder:text-slate-400 focus:border-green-600"
         />
         {places.isFetching ? (
           <span className="absolute top-1/2 right-5 -translate-y-1/2 animate-spin text-xl">
@@ -162,10 +162,10 @@ export function AddressSearch() {
           <div
             id={listId}
             role="listbox"
-            className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-3xl bg-white p-2 shadow-2xl ring-4 ring-rose-100"
+            className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-3xl bg-white p-2 shadow-2xl ring-4 ring-red-100"
           >
             {places.isError ? (
-              <p className="px-4 py-3 text-rose-600">{places.error.message}</p>
+              <p className="px-4 py-3 text-red-600">{places.error.message}</p>
             ) : results.length === 0 ? (
               <p className="px-4 py-3 text-slate-500">
                 Hmm, the elves can&apos;t find that. Try a town name! 🔍
@@ -185,7 +185,7 @@ export function AddressSearch() {
                   onClick={() => choose(place)}
                   onMouseEnter={() => setActive(i)}
                   className={`flex cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 transition ${
-                    i === active ? "bg-rose-50" : ""
+                    i === active ? "bg-green-50" : ""
                   }`}
                 >
                   <span className="text-xl">📍</span>
@@ -209,7 +209,7 @@ export function AddressSearch() {
           type="button"
           onClick={() => locate.mutate()}
           disabled={locate.isPending}
-          className="bubble-button bg-emerald-500 text-white disabled:opacity-60"
+          className="bubble-button bg-green-700 text-white disabled:opacity-60"
         >
           {locate.isPending ? "Finding you… 🧭" : "📍 Use my location"}
         </button>
@@ -224,7 +224,7 @@ export function AddressSearch() {
         ) : null}
       </div>
       {locate.isError ? (
-        <p className="text-center text-sm font-semibold text-rose-600">
+        <p className="text-center text-sm font-semibold text-red-600">
           {locate.error.message}
         </p>
       ) : null}

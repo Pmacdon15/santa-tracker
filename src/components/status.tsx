@@ -11,10 +11,10 @@ const UNITS = [
 ] as const;
 
 const TILE_COLORS = [
-  "from-rose-400 to-red-500",
-  "from-emerald-300 to-teal-500",
-  "from-amber-200 to-orange-400",
-  "from-sky-300 to-indigo-400",
+  "from-red-500 to-red-700",
+  "from-emerald-500 to-green-700",
+  "from-red-500 to-red-700",
+  "from-emerald-500 to-green-700",
 ];
 
 export function CountdownTiles({
@@ -143,12 +143,12 @@ export function CityEta() {
       <p className="text-center text-lg font-semibold text-slate-700">
         {left > 0 ? (
           <>
-            Santa reaches <span className="text-rose-500">{home.city}</span> in…
+            Santa reaches <span className="text-red-600">{home.city}</span> in…
           </>
         ) : (
           <>
-            Santa has visited <span className="text-rose-500">{home.city}</span>
-            ! 🎄
+            Santa has visited <span className="text-red-600">{home.city}</span>!
+            🎄
           </>
         )}
       </p>
@@ -168,7 +168,7 @@ export function CityEta() {
         </div>
       </div>
       {left > 0 && left < 3 * 3_600_000 ? (
-        <p className="animate-wiggle text-center font-semibold text-emerald-600">
+        <p className="animate-wiggle text-center font-semibold text-green-700">
           He&apos;s getting close — time for bed! 😴
         </p>
       ) : null}
@@ -212,7 +212,7 @@ export function PreviewToggle() {
     <button
       type="button"
       onClick={togglePreview}
-      className={`bubble-button ${preview ? "bg-amber-300 text-amber-950" : "bg-white/15 text-white ring-2 ring-white/40"}`}
+      className={`bubble-button ${preview ? "bg-white text-red-600 ring-4 ring-red-500" : "bg-red-600 text-white ring-4 ring-white"}`}
       aria-pressed={preview}
     >
       {preview ? "⏹ Back to the real time" : "✨ Preview Santa's flight"}
@@ -224,7 +224,7 @@ export function PreviewBanner() {
   const { preview, now } = useTracker();
   if (!preview || now === null) return null;
   return (
-    <div className="sticky top-3 z-30 mx-auto w-fit rounded-full bg-amber-300 px-4 py-2 text-sm font-bold text-amber-950 shadow-lg ring-4 ring-white/60">
+    <div className="sticky top-3 z-30 mx-auto w-fit rounded-full bg-red-600 px-4 py-2 text-sm font-bold text-white shadow-lg ring-4 ring-white">
       🎬 Preview: {fmtTime(now)} (super-speed)
     </div>
   );

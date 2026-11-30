@@ -102,7 +102,7 @@ export function SleighIcon(props: IconProps) {
       />
       <rect x="128" y="14" width="13" height="12" rx="2" fill="#3cc9a3" />
       <rect x="133" y="14" width="3" height="12" fill="#fff6d6" />
-      <rect x="140" y="18" width="11" height="10" rx="2" fill="#ff6b8b" />
+      <rect x="140" y="18" width="11" height="10" rx="2" fill="#e8313f" />
       <rect x="144.5" y="18" width="2.5" height="10" fill="#ffe28a" />
       {/* santa */}
       <g>
@@ -265,8 +265,8 @@ export function HouseIcon(props: IconProps) {
 export function GiftIcon(props: IconProps) {
   return (
     <Svg viewBox="0 0 64 64" {...props}>
-      <rect x="8" y="26" width="48" height="32" rx="6" fill="#ff6b8b" />
-      <rect x="4" y="18" width="56" height="12" rx="5" fill="#ff8fa6" />
+      <rect x="8" y="26" width="48" height="32" rx="6" fill="#e8313f" />
+      <rect x="4" y="18" width="56" height="12" rx="5" fill="#ff4d5e" />
       <rect x="28" y="18" width="8" height="40" fill="#ffe28a" />
       <path
         d="M32 18 C20 4 8 12 18 18z M32 18 C44 4 56 12 46 18z"

@@ -37,7 +37,7 @@ function addLayers(map: maplibregl.Map) {
     type: "line",
     source: "trail",
     paint: {
-      "line-color": "#ffcf4a",
+      "line-color": "#ffffff",
       "line-width": 10,
       "line-opacity": 0.25,
       "line-blur": 6,
@@ -49,7 +49,7 @@ function addLayers(map: maplibregl.Map) {
     type: "line",
     source: "trail",
     paint: {
-      "line-color": "#ffe28a",
+      "line-color": "#ffffff",
       "line-width": 3,
       "line-dasharray": [1, 1.6],
     },
@@ -61,7 +61,7 @@ function addLayers(map: maplibregl.Map) {
     source: "stops",
     paint: {
       "circle-radius": ["case", ["get", "visited"], 5, 3],
-      "circle-color": ["case", ["get", "visited"], "#ff6b8b", "#ffffff"],
+      "circle-color": ["case", ["get", "visited"], "#e8313f", "#ffffff"],
       "circle-opacity": ["case", ["get", "visited"], 1, 0.45],
       "circle-stroke-width": ["case", ["get", "visited"], 2, 0],
       "circle-stroke-color": "#ffffff",
@@ -208,7 +208,7 @@ export default function SantaMap() {
     <div className="relative">
       <div
         ref={container}
-        className="h-[60vh] min-h-[360px] w-full overflow-hidden rounded-[2rem] bg-[#0f1530] sm:h-[520px]"
+        className="h-[60vh] min-h-[360px] w-full overflow-hidden rounded-[2rem] bg-[#0b2a20] sm:h-[520px]"
       />
       {failed ? (
         <div className="absolute inset-0 grid place-items-center rounded-[2rem] p-6 text-center">
@@ -273,7 +273,7 @@ function MapButton({
       aria-pressed={active}
       className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold sm:px-4 shadow-lg ring-2 transition active:scale-95 ${
         active
-          ? "bg-rose-500 text-white ring-white"
+          ? "bg-red-600 text-white ring-white"
           : "bg-white/90 text-slate-700 ring-white/60"
       }`}
     >

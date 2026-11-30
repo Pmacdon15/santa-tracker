@@ -40,8 +40,7 @@ export default function Home() {
           </h1>
           <p className="mt-3 text-lg text-white/85 sm:text-xl">
             Follow Santa live on Christmas Eve, and find out when he&apos;ll
-            reach your town!{" "}
-            <StarIcon className="inline size-5 text-amber-300" />
+            reach your town! <StarIcon className="inline size-5 text-white" />
           </p>
         </header>
 
@@ -87,7 +86,7 @@ export default function Home() {
               <HouseIcon className="size-6" /> Your house
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="inline-block size-3 rounded-full bg-[#ff6b8b] ring-2 ring-white" />{" "}
+              <span className="inline-block size-3 rounded-full bg-[#d9223a] ring-2 ring-white" />{" "}
               Visited
             </span>
             <span className="inline-flex items-center gap-1">
@@ -102,30 +101,30 @@ export default function Home() {
             Santa&apos;s stats
           </h2>
           <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <li className="stat-bubble bg-rose-100">
+            <li className="stat-bubble bg-red-50">
               <GiftIcon className="stat-icon" />
-              <span className="stat-value text-rose-600">
+              <span className="stat-value text-red-600">
                 <GiftsDelivered />
               </span>
               <span className="stat-label">Gifts delivered</span>
             </li>
-            <li className="stat-bubble bg-amber-100">
+            <li className="stat-bubble bg-emerald-50">
               <CookieIcon className="stat-icon" />
-              <span className="stat-value text-amber-700">
+              <span className="stat-value text-green-700">
                 <CookiesEaten />
               </span>
               <span className="stat-label">Cookies eaten</span>
             </li>
-            <li className="stat-bubble bg-emerald-100">
+            <li className="stat-bubble bg-white">
               <ReindeerIcon className="stat-icon" />
-              <span className="stat-value text-emerald-700">9</span>
+              <span className="stat-value text-red-600">9</span>
               <span className="stat-label">Reindeer flying</span>
             </li>
-            <li className="stat-bubble bg-sky-100">
+            <li className="stat-bubble bg-red-50">
               <span className="stat-icon grid place-items-center text-4xl">
                 🛷
               </span>
-              <span className="stat-value text-sky-700">
+              <span className="stat-value text-green-700">
                 <GiftsLeft />
               </span>
               <span className="stat-label">Gifts still in the sack</span>
