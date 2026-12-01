@@ -7,6 +7,8 @@
  * no database, and every visitor sees the same Santa.
  */
 
+import { TOTAL_TOWNS, TOWN_STEP, TOWNS_PER_SLICE } from "./town-index";
+
 export type LngLat = [lng: number, lat: number];
 
 export type Stop = {
@@ -201,7 +203,14 @@ export type SantaStatus = {
   giftsDelivered: number;
   /** He's within a couple of minutes of a stop. */
   delivering: boolean;
+  /** Towns (1,000+ people) visited so far, out of TOTAL_TOWNS. */
+  townsVisited: number;
+  /** Reindeer in the air right now (0 on the ground). */
+  reindeerFlying: number;
 };
+
+/** Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen and Rudolph. */
+export const REINDEER = 9;
 
 export function santaAt(now: number): SantaStatus {
   const plan = currentPlan(now);
@@ -220,6 +229,8 @@ export function santaAt(now: number): SantaStatus {
       progress: home ? 1 : 0,
       giftsDelivered: home ? TOTAL_GIFTS : 0,
       delivering: false,
+      townsVisited: home ? TOTAL_TOWNS : 0,
+      reindeerFlying: 0,
     };
   }
 
@@ -234,8 +245,7 @@ export function santaAt(now: number): SantaStatus {
     previous.lat + (next.lat - previous.lat) * t,
   ];
   const progress = (now - takeoff) / (landing - takeoff);
-  // Gifts ramp up through the busy middle of the night.
-  const eased = progress * progress * (3 - 2 * progress);
+  const towns = townsVisitedAt(now, plan.year);
 
   return {
     phase: "flying",
@@ -245,10 +255,36 @@ export function santaAt(now: number): SantaStatus {
     next,
     nextIndex: i,
     progress,
-    giftsDelivered: Math.floor(TOTAL_GIFTS * eased),
+    // Busy regions (lots of towns) mean lots of presents.
+    giftsDelivered: Math.floor((TOTAL_GIFTS * towns) / TOTAL_TOWNS),
     delivering: now - previous.arrival < 2 * 60_000 && i > 1,
+    townsVisited: towns,
+    reindeerFlying: REINDEER,
   };
 }
+
+/** Running total of towns per slice, so a lookup is one step. */
+const TOWNS_BEFORE_SLICE: number[] = [];
+let runningTotal = 0;
+for (const n of TOWNS_PER_SLICE) {
+  TOWNS_BEFORE_SLICE.push(runningTotal);
+  runningTotal += n;
+}
+
+/**
+ * How many of the world's towns Santa has reached by `now`. Midnight sweeps
+ * west at 15° an hour, so it's every town east of the midnight line.
+ */
+export function townsVisitedAt(now: number, year: number) {
+  const midnightLng = ((Date.UTC(year, 11, 25) - now) / HOUR) * 15;
+  if (midnightLng >= 180) return 0;
+  if (midnightLng <= -180) return TOTAL_TOWNS;
+  const pos = (180 - midnightLng) / TOWN_STEP;
+  const k = Math.min(TOWNS_PER_SLICE.length - 1, Math.floor(pos));
+  return TOWNS_BEFORE_SLICE[k] + Math.floor((pos - k) * TOWNS_PER_SLICE[k]);
+}
+
+export { TOTAL_TOWNS };
 
 /** Santa's trail so far: every stop he has passed, then where he is now. */
 export function trail(status: SantaStatus): LngLat[] {

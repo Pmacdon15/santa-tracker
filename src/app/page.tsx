@@ -13,10 +13,12 @@ import {
   CityEta,
   CookiesEaten,
   GiftsDelivered,
-  GiftsLeft,
   PreviewBanner,
   PreviewToggle,
+  ReindeerFlying,
   SantaStatusPanel,
+  TotalTowns,
+  TownsVisited,
 } from "@/components/status";
 import { TrackerProvider } from "@/components/tracker-provider";
 
@@ -117,17 +119,21 @@ export default function Home() {
             </li>
             <li className="stat-bubble bg-white">
               <ReindeerIcon className="stat-icon" />
-              <span className="stat-value text-red-600">9</span>
+              <span className="stat-value text-red-600">
+                <ReindeerFlying />
+              </span>
               <span className="stat-label">Reindeer flying</span>
             </li>
             <li className="stat-bubble bg-red-50">
               <span className="stat-icon grid place-items-center text-4xl">
-                🛷
+                🏘️
               </span>
               <span className="stat-value text-green-700">
-                <GiftsLeft />
+                <TownsVisited />
               </span>
-              <span className="stat-label">Gifts still in the sack</span>
+              <span className="stat-label">
+                Towns visited of <TotalTowns />
+              </span>
             </li>
           </ul>
         </section>
@@ -142,7 +148,8 @@ export default function Home() {
             ).
           </p>
           <p className="mt-1">
-            Map tiles: OpenFreeMap · Data © OpenStreetMap contributors
+            Map tiles: OpenFreeMap · Data © OpenStreetMap contributors · Towns:
+            GeoNames (CC BY 4.0)
           </p>
         </footer>
       </main>

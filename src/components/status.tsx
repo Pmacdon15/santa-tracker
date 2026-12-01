@@ -1,6 +1,6 @@
 "use client";
 
-import { arrivalAt, countdown, distanceKm, TOTAL_GIFTS } from "@/lib/santa";
+import { arrivalAt, countdown, distanceKm, TOTAL_TOWNS } from "@/lib/santa";
 import { useSanta, useTracker } from "./tracker-provider";
 
 const UNITS = [
@@ -106,7 +106,10 @@ export function SantaStatusPanel() {
       <div className="mt-5">
         <div className="mb-1 flex justify-between text-xs font-semibold text-white/80">
           <span>North Pole</span>
-          <span>{Math.round(progress * 100)}% of the night</span>
+          <span>
+            {nf.format(santa.townsVisited)} towns · {Math.round(progress * 100)}
+            %
+          </span>
           <span>Home</span>
         </div>
         <div className="progress">
@@ -197,11 +200,25 @@ export function CookiesEaten() {
   );
 }
 
-export function GiftsLeft() {
+/** Pops each time the number changes, so you can see it grow. */
+function Pop({ value }: { value: number }) {
+  return (
+    <span key={value} className="inline-block animate-pop tabular-nums">
+      {nf.format(value)}
+    </span>
+  );
+}
+
+export function ReindeerFlying() {
+  const santa = useSanta();
+  return <Pop value={santa?.reindeerFlying ?? 0} />;
+}
+
+export function TownsVisited() {
   const santa = useSanta();
   return (
     <span className="tabular-nums" suppressHydrationWarning>
-      {nf.format(santa ? TOTAL_GIFTS - santa.giftsDelivered : TOTAL_GIFTS)}
+      {nf.format(santa?.townsVisited ?? 0)}
     </span>
   );
 }
@@ -221,11 +238,21 @@ export function PreviewToggle() {
 }
 
 export function PreviewBanner() {
-  const { preview, now } = useTracker();
-  if (!preview || now === null) return null;
+  const { sim, now } = useTracker();
+  if (!sim || now === null) return null;
+  const label = sim.loop
+    ? "Preview (super-speed)"
+    : sim.speed === 1
+      ? "Test clock"
+      : `Test clock ×${nf.format(sim.speed)}`;
   return (
-    <div className="sticky top-3 z-30 mx-auto w-fit rounded-full bg-red-600 px-4 py-2 text-sm font-bold text-white shadow-lg ring-4 ring-white">
-      🎬 Preview: {fmtTime(now)} (super-speed)
+    <div className="sticky top-3 z-30 mx-auto w-fit max-w-full rounded-full bg-red-600 px-4 py-2 text-center text-sm font-bold text-white shadow-lg ring-4 ring-white">
+      🎬 {label}: {fmtTime(now)}
     </div>
   );
+}
+
+/** Every town with 1,000+ people. Static, so it's in the prerendered page. */
+export function TotalTowns() {
+  return <>{nf.format(TOTAL_TOWNS)}</>;
 }
