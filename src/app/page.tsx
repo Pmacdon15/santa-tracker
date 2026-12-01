@@ -87,14 +87,26 @@ export default function Home() {
             <span className="inline-flex items-center gap-1">
               <HouseIcon className="size-6" /> Your house
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="inline-block size-3 rounded-full bg-[#d9223a] ring-2 ring-white" />{" "}
-              Visited
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block size-3.5 rounded-sm bg-[#22c55e]/70 ring-1 ring-green-200" />
+              All done
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="inline-block size-2 rounded-full bg-white/50" />{" "}
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block size-3.5 rounded-sm bg-[#ff4d5e]/70 ring-1 ring-red-200" />
+              Santa&apos;s busy here
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block size-3 rounded-full bg-[#ff4d5e] ring-2 ring-white" />
+              Town visited
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block size-2 rounded-full bg-white/60" />
               Still to go
             </span>
+          </p>
+          <p className="mt-1 px-2 text-center text-xs text-white/55">
+            Zoom in to go from countries to provinces and states, then town by
+            town.
           </p>
         </section>
 
@@ -149,7 +161,7 @@ export default function Home() {
           </p>
           <p className="mt-1">
             Map tiles: OpenFreeMap · Data © OpenStreetMap contributors · Towns:
-            GeoNames (CC BY 4.0)
+            GeoNames (CC BY 4.0) · Borders: Natural Earth
           </p>
         </footer>
       </main>

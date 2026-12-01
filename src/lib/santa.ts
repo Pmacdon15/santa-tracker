@@ -275,6 +275,14 @@ for (const n of TOWNS_PER_SLICE) {
  * How many of the world's towns Santa has reached by `now`. Midnight sweeps
  * west at 15° an hour, so it's every town east of the midnight line.
  */
+/**
+ * Where local midnight is on Christmas Eve night: Santa has visited every
+ * place east of this longitude. Above 180 he hasn't started; below -180 he's done.
+ */
+export function midnightLng(now: number, year: number) {
+  return ((Date.UTC(year, 11, 25) - now) / HOUR) * 15;
+}
+
 export function townsVisitedAt(now: number, year: number) {
   const midnightLng = ((Date.UTC(year, 11, 25) - now) / HOUR) * 15;
   if (midnightLng >= 180) return 0;
@@ -285,15 +293,6 @@ export function townsVisitedAt(now: number, year: number) {
 }
 
 export { TOTAL_TOWNS };
-
-/** Santa's trail so far: every stop he has passed, then where he is now. */
-export function trail(status: SantaStatus): LngLat[] {
-  if (status.phase === "workshop") return [];
-  const passed = status.plan.stops
-    .slice(0, status.nextIndex)
-    .map((s): LngLat => [s.lng, s.lat]);
-  return [...passed, status.position];
-}
 
 /** Distance in km between two points. */
 export function distanceKm([lng1, lat1]: LngLat, [lng2, lat2]: LngLat) {
