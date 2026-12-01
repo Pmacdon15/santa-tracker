@@ -1,12 +1,17 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { GeoJSONSource } from "maplibre-gl";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { trail } from "@/lib/santa";
+import { midnightLng } from "@/lib/santa";
 import { HouseIcon, SleighIcon } from "./icons";
+import {
+  ALL_DONE,
+  addVisitedLayers,
+  NOT_STARTED,
+  setMidnight,
+} from "./map-layers";
 import { useSanta, useTracker } from "./tracker-provider";
 
 /** Free vector tiles from OpenFreeMap: no API key, no billing. */
@@ -19,59 +24,12 @@ maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 type Focus = "santa" | "home" | "world";
 
 function addLayers(map: maplibregl.Map) {
-  if (map.getSource("trail")) return;
-  map.addSource("stops", {
-    type: "geojson",
-    data: { type: "FeatureCollection", features: [] },
-  });
-  map.addSource("trail", {
-    type: "geojson",
-    data: {
-      type: "Feature",
-      properties: {},
-      geometry: { type: "LineString", coordinates: [] },
-    },
-  });
-  map.addLayer({
-    id: "trail-glow",
-    type: "line",
-    source: "trail",
-    paint: {
-      "line-color": "#ffffff",
-      "line-width": 10,
-      "line-opacity": 0.25,
-      "line-blur": 6,
-    },
-    layout: { "line-cap": "round", "line-join": "round" },
-  });
-  map.addLayer({
-    id: "trail",
-    type: "line",
-    source: "trail",
-    paint: {
-      "line-color": "#ffffff",
-      "line-width": 3,
-      "line-dasharray": [1, 1.6],
-    },
-    layout: { "line-cap": "round", "line-join": "round" },
-  });
-  map.addLayer({
-    id: "stops",
-    type: "circle",
-    source: "stops",
-    paint: {
-      "circle-radius": ["case", ["get", "visited"], 5, 3],
-      "circle-color": ["case", ["get", "visited"], "#e8313f", "#ffffff"],
-      "circle-opacity": ["case", ["get", "visited"], 1, 0.45],
-      "circle-stroke-width": ["case", ["get", "visited"], 2, 0],
-      "circle-stroke-color": "#ffffff",
-    },
-  });
+  addVisitedLayers(map);
 }
 
 export default function SantaMap() {
   const santa = useSanta();
-  const { home, preview } = useTracker();
+  const { home, preview, now } = useTracker();
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const santaMarker = useRef<maplibregl.Marker | null>(null);
@@ -111,9 +69,10 @@ export default function SantaMap() {
     );
 
     let fellBack = false;
-    map.on("error", (e: { error?: unknown }) => {
-      // If the dark style can't load, use the light one instead.
-      if (!fellBack && !map.isStyleLoaded()) {
+    map.on("error", (e) => {
+      // If the dark style itself can't be downloaded, use the light one.
+      const url = (e.error as { url?: string } | undefined)?.url;
+      if (!fellBack && url === STYLE) {
         fellBack = true;
         console.warn("Map style failed, using fallback", e.error);
         map.setStyle(FALLBACK_STYLE);
@@ -121,6 +80,7 @@ export default function SantaMap() {
     });
     map.on("style.load", () => {
       addLayers(map);
+      lastMidnight.current = null;
       setReady(true);
     });
     map.on("dragstart", () => setFocus("world"));
@@ -155,27 +115,13 @@ export default function SantaMap() {
     else marker.remove();
   }, [home]);
 
-  // Move Santa, draw his trail, follow him.
+  // Move Santa and follow him.
   const position = santa?.position;
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !santa || !position) return;
     santaMarker.current?.setLngLat(position);
     if (!ready) return;
-
-    (map.getSource("trail") as GeoJSONSource | undefined)?.setData({
-      type: "Feature",
-      properties: {},
-      geometry: { type: "LineString", coordinates: trail(santa) },
-    });
-    (map.getSource("stops") as GeoJSONSource | undefined)?.setData({
-      type: "FeatureCollection",
-      features: santa.plan.stops.slice(1, -1).map((s, i) => ({
-        type: "Feature",
-        properties: { name: s.name, visited: i + 1 < santa.nextIndex },
-        geometry: { type: "Point", coordinates: [s.lng, s.lat] },
-      })),
-    });
 
     if (focus === "santa") {
       const zoom = santa.phase === "flying" ? 3 : 1.6;
@@ -190,6 +136,26 @@ export default function SantaMap() {
     }
     // Runs every clock tick: Santa is always moving.
   }, [santa, position, ready, focus, preview]);
+
+  // Recolour the map as midnight sweeps west. Only when it has moved a bit
+  // (about every 12 s in real time), so 135k towns aren't repainted every tick.
+  const lastMidnight = useRef<number | null>(null);
+  const phase = santa?.phase;
+  const year = santa?.plan.year;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || now === null || !phase || year === undefined) return;
+    const lng =
+      phase === "workshop"
+        ? NOT_STARTED
+        : phase === "home"
+          ? ALL_DONE
+          : midnightLng(now, year);
+    const last = lastMidnight.current;
+    if (last !== null && Math.abs(last - lng) < 0.05) return;
+    lastMidnight.current = lng;
+    setMidnight(map, lng);
+  }, [now, phase, year, ready]);
 
   function goTo(next: Focus) {
     setFocus(next);
