@@ -17,7 +17,8 @@ import {
   PreviewToggle,
   ReindeerFlying,
   SantaStatusPanel,
-  StopsVisited,
+  TotalTowns,
+  TownsVisited,
 } from "@/components/status";
 import { TrackerProvider } from "@/components/tracker-provider";
 
@@ -128,9 +129,11 @@ export default function Home() {
                 🏘️
               </span>
               <span className="stat-value text-green-700">
-                <StopsVisited />
+                <TownsVisited />
               </span>
-              <span className="stat-label">Towns visited</span>
+              <span className="stat-label">
+                Towns visited of <TotalTowns />
+              </span>
             </li>
           </ul>
         </section>
@@ -145,7 +148,8 @@ export default function Home() {
             ).
           </p>
           <p className="mt-1">
-            Map tiles: OpenFreeMap · Data © OpenStreetMap contributors
+            Map tiles: OpenFreeMap · Data © OpenStreetMap contributors · Towns:
+            GeoNames (CC BY 4.0)
           </p>
         </footer>
       </main>
