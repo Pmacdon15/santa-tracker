@@ -1,6 +1,6 @@
 "use client";
 
-import { arrivalAt, countdown, distanceKm, TOTAL_GIFTS } from "@/lib/santa";
+import { arrivalAt, countdown, distanceKm } from "@/lib/santa";
 import { useSanta, useTracker } from "./tracker-provider";
 
 const UNITS = [
@@ -106,7 +106,10 @@ export function SantaStatusPanel() {
       <div className="mt-5">
         <div className="mb-1 flex justify-between text-xs font-semibold text-white/80">
           <span>North Pole</span>
-          <span>{Math.round(progress * 100)}% of the night</span>
+          <span>
+            {santa.stopsVisited} of {santa.totalStops} towns ·{" "}
+            {Math.round(progress * 100)}%
+          </span>
           <span>Home</span>
         </div>
         <div className="progress">
@@ -197,12 +200,30 @@ export function CookiesEaten() {
   );
 }
 
-export function GiftsLeft() {
+/** Pops each time the number changes, so you can see it grow. */
+function Pop({ value }: { value: number }) {
+  return (
+    <span key={value} className="inline-block animate-pop tabular-nums">
+      {nf.format(value)}
+    </span>
+  );
+}
+
+export function ReindeerFlying() {
+  const santa = useSanta();
+  return <Pop value={santa?.reindeerFlying ?? 0} />;
+}
+
+export function StopsVisited() {
   const santa = useSanta();
   return (
-    <span className="tabular-nums" suppressHydrationWarning>
-      {nf.format(santa ? TOTAL_GIFTS - santa.giftsDelivered : TOTAL_GIFTS)}
-    </span>
+    <>
+      <Pop value={santa?.stopsVisited ?? 0} />
+      <span className="text-base font-semibold opacity-70">
+        {" "}
+        / {santa?.totalStops ?? "—"}
+      </span>
+    </>
   );
 }
 

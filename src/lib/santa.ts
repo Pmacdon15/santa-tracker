@@ -201,7 +201,15 @@ export type SantaStatus = {
   giftsDelivered: number;
   /** He's within a couple of minutes of a stop. */
   delivering: boolean;
+  /** Towns visited so far, out of totalStops. */
+  stopsVisited: number;
+  totalStops: number;
+  /** Reindeer in the air right now (0 on the ground). */
+  reindeerFlying: number;
 };
+
+/** Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen and Rudolph. */
+export const REINDEER = 9;
 
 export function santaAt(now: number): SantaStatus {
   const plan = currentPlan(now);
@@ -220,6 +228,9 @@ export function santaAt(now: number): SantaStatus {
       progress: home ? 1 : 0,
       giftsDelivered: home ? TOTAL_GIFTS : 0,
       delivering: false,
+      stopsVisited: home ? stops.length - 2 : 0,
+      totalStops: stops.length - 2,
+      reindeerFlying: 0,
     };
   }
 
@@ -247,6 +258,10 @@ export function santaAt(now: number): SantaStatus {
     progress,
     giftsDelivered: Math.floor(TOTAL_GIFTS * eased),
     delivering: now - previous.arrival < 2 * 60_000 && i > 1,
+    // stops[0] is the North Pole, so every stop before `next` is a town he's visited.
+    stopsVisited: i - 1,
+    totalStops: stops.length - 2,
+    reindeerFlying: REINDEER,
   };
 }
 
