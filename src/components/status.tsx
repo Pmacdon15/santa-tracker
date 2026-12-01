@@ -238,11 +238,16 @@ export function PreviewToggle() {
 }
 
 export function PreviewBanner() {
-  const { preview, now } = useTracker();
-  if (!preview || now === null) return null;
+  const { sim, now } = useTracker();
+  if (!sim || now === null) return null;
+  const label = sim.loop
+    ? "Preview (super-speed)"
+    : sim.speed === 1
+      ? "Test clock"
+      : `Test clock ×${nf.format(sim.speed)}`;
   return (
-    <div className="sticky top-3 z-30 mx-auto w-fit rounded-full bg-red-600 px-4 py-2 text-sm font-bold text-white shadow-lg ring-4 ring-white">
-      🎬 Preview: {fmtTime(now)} (super-speed)
+    <div className="sticky top-3 z-30 mx-auto w-fit max-w-full rounded-full bg-red-600 px-4 py-2 text-center text-sm font-bold text-white shadow-lg ring-4 ring-white">
+      🎬 {label}: {fmtTime(now)}
     </div>
   );
 }

@@ -3,16 +3,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, type ReactNode, use, useEffect, useState } from "react";
 import type { Place } from "@/lib/places";
-import { flightPlan, santaAt } from "@/lib/santa";
+import { santaAt } from "@/lib/santa";
+import { previewSim, type Sim, simFromSearch, simNow } from "@/lib/sim";
 
 const HOME_KEY = "santa-tracker:home";
-/** Preview plays the whole night (about 28 hours) in about two minutes. */
-const PREVIEW_SPEED = 840;
 
 type Tracker = {
   /** null until the browser has the clock (keeps the static shell clean). */
   now: number | null;
+  /** A pretend clock is running (Preview button or test URL). */
   preview: boolean;
+  sim: Sim | null;
   togglePreview: () => void;
   home: Place | null;
   setHome: (place: Place | null) => void;
@@ -44,12 +45,6 @@ function readHome(): Place | null {
   }
 }
 
-/** Where preview starts: 30 minutes before takeoff of the next flight. */
-function previewStart(realNow: number) {
-  const year = new Date(realNow).getUTCFullYear();
-  return flightPlan(year).takeoff - 30 * 60_000;
-}
-
 export function TrackerProvider({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
     () =>
@@ -65,28 +60,24 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
   );
   const [now, setNow] = useState<number | null>(null);
   const [home, setHomeState] = useState<Place | null>(null);
-  const [preview, setPreview] = useState<{
-    realStart: number;
-    simStart: number;
-  } | null>(null);
+  const [sim, setSim] = useState<Sim | null>(null);
 
   useEffect(() => {
     setHomeState(readHome());
+    // Test links like ?hour=8 or ?at=2026-12-24T23:30&speed=60.
+    setSim(simFromSearch(window.location.search, Date.now()));
   }, []);
 
   useEffect(() => {
     const tick = () => {
       const real = Date.now();
-      if (!preview) return setNow(real);
-      const plan = flightPlan(new Date(preview.simStart).getUTCFullYear());
-      const length = plan.landing + 30 * 60_000 - preview.simStart;
-      const elapsed = ((real - preview.realStart) * PREVIEW_SPEED) % length;
-      setNow(preview.simStart + elapsed);
+      setNow(sim ? simNow(sim, real) : real);
     };
     tick();
-    const id = setInterval(tick, preview ? 100 : 1000);
+    const speed = sim?.speed ?? 1;
+    const id = setInterval(tick, speed >= 20 ? 100 : speed > 1 ? 250 : 1000);
     return () => clearInterval(id);
-  }, [preview]);
+  }, [sim]);
 
   const setHome = (place: Place | null) => {
     setHomeState(place);
@@ -99,17 +90,28 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
   };
 
   const togglePreview = () => {
-    setPreview((p) => {
-      if (p) return null;
-      const real = Date.now();
-      return { realStart: real, simStart: previewStart(real) };
-    });
+    if (sim) {
+      setSim(null);
+      // Drop any test params so a refresh shows real time too.
+      if (window.location.search) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+    } else {
+      setSim(previewSim(Date.now()));
+    }
   };
 
   return (
     <QueryClientProvider client={queryClient}>
       <TrackerContext
-        value={{ now, preview: preview !== null, togglePreview, home, setHome }}
+        value={{
+          now,
+          preview: sim !== null,
+          sim,
+          togglePreview,
+          home,
+          setHome,
+        }}
       >
         {children}
       </TrackerContext>
